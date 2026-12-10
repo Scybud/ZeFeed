@@ -40,7 +40,9 @@ export function createAIRail(news) {
       <p class="summary">${item.summary?.slice(0, 120) || "No summary available."}</p>
 
       <a href="${item.url}" class="sourceUrl" target="_blank" rel="noopener">
-        Read on ${item.source} →
+        Read on ${item.source} <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
       </a>
     `;
 
