@@ -9,8 +9,13 @@
 
 .viewSwitcher {
   display: flex;
-  gap: 12px;
-
+  position: fixed;
+  top: var(--space-lg);
+  background: var(--surface-primary);
+  padding: var(--space-sm);
+  border-radius: var(--radius-lg);
+  right: var(--space-md);
+  z-index: 1;
   margin: var(--space-sm) 0;
 }
 

@@ -1,80 +1,128 @@
 import { supabase } from "../supabase.js";
 
-const container = document.querySelector(".infoContainer");
+const widget = document.querySelector(".spotlightWidget");
+const deck = widget?.querySelector(".spotDeck");
+const dotBox = widget?.querySelector(".spotDots");
 
-
+let cards = [];
+let dots = [];
 let index = 0;
+let startX = null;
+let swiped = false;
 
+// Fetch active products
 async function loadProducts() {
+  const { data, error } = await supabase
+    .from("spotlight_products")
+    .select("*")
+    .eq("active", true);
 
-  const { data: Products, error: productsError } = await supabase
-  .from("spotlight_products")
-  .select("*")
-  .eq("active", true);
-  
-  if (productsError) {
-  console.error("Supabase error:", productsError);
-  return;
+  if (error) console.error("Supabase error:", error);
+  return data ?? [];
 }
 
-if (!Products || Products.length === 0) {
-  console.error("No active spotlight products found");
-  return;
+// Create an element with a class and text
+function el(tag, className, text = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
 }
-return Products;
-}
 
-const spotlightProducts = loadProducts();
+// Build one product card
+function createCard(p) {
+  const card = el("article", "spotCard");
+  if (p.accent && CSS.supports("color", p.accent)) card.style.setProperty("--accent", p.accent);
 
-function render(p) {
-  
-  if (!container) return;
-
-  const card = document.getElementById("productCard");
-  const logo = document.getElementById("productLogo");
-  const name = document.getElementById("productName");
-  const title = document.getElementById("productTitle");
-  const desc = document.getElementById("productDesc");
-  const features = document.getElementById("productFeatures");
-  const cta = document.getElementById("ctaPrimary");
-
-  if (!card || !logo || !name || !title || !desc || !features || !cta) {
-    console.error("Missing DOM elements");
-    return;
+  const head = el("div", "spotHead");
+  if (p.logo_url) {
+    const logo = el("img", "spotLogo");
+    logo.src = p.logo_url;
+    logo.alt = "";
+    logo.draggable = false;
+    head.append(logo);
   }
+  head.append(el("h2", "spotName", p.name ?? ""));
 
-  card.classList.add("slide-out");
+  const chips = el("ul", "spotChips");
+  const features = Array.isArray(p.features) ? p.features : [];
+  chips.append(...features.map((f) => el("li", "", f)));
 
-  setTimeout(() => {
-    logo.src = p.logo_url ?? "";
-    name.textContent = p.name ?? "";
-    title.textContent = p.title ?? "";
-    desc.textContent = p.description ?? "";
-    features.innerHTML = Array.isArray(p.features)
-      ? p.features.map((f) => `<div class="feature">✓ ${f}</div>`).join("")
-      : "";
-    cta.textContent = p.cta_text ?? "Learn more";
-    cta.href = p.cta_url ?? "#";
+  const cta = el("a", "spotCta", p.cta_text ?? "Learn more");
+  cta.href = p.cta_url ?? "#";
+  cta.target = "_blank";
+  cta.rel = "noopener";
+  cta.draggable = false;
 
-    card.classList.remove("slide-out");
-    card.classList.add("slide-in");
+  card.append(head, el("h3", "spotTitle", p.title ?? ""), el("p", "spotDesc", p.description ?? ""), chips, cta);
+  return card;
+}
 
-    setTimeout(() => card.classList.remove("slide-in"), 400);
-  }, 250);
+// Move cards to their place in the deck
+function show(next) {
+  const previous = cards[index];
+  index = (next + cards.length) % cards.length;
+
+  cards.forEach((card, n) => {
+    const pos = (n - index + cards.length) % cards.length;
+    card.dataset.pos = Math.min(pos, 3);
+    card.inert = pos !== 0;
+    card.classList.toggle("out", card === previous && pos !== 0);
+    if (dots[n]) dots[n].ariaCurrent = pos === 0;
+  });
+}
+
+// Rotation, swipe and click handling
+function bindEvents() {
+  deck.addEventListener("animationend", (e) => {
+    if (e.animationName === "spotFill") show(index + 1);
+    if (e.animationName === "spotOut") e.target.classList.remove("out");
+  });
+
+  deck.addEventListener("pointerdown", (e) => {
+    startX = e.clientX;
+    swiped = false;
+  });
+  deck.addEventListener("pointercancel", () => (startX = null));
+  deck.addEventListener("pointerup", (e) => {
+    const moved = startX === null ? 0 : e.clientX - startX;
+    startX = null;
+    if (Math.abs(moved) <= 50 || cards.length < 2) return;
+    swiped = true;
+    show(index + (moved < 0 ? 1 : -1));
+  });
+
+  // Stop a swipe from opening the link
+  deck.addEventListener("click", (e) => {
+    if (swiped) e.preventDefault();
+    swiped = false;
+  }, true);
 }
 
 async function initSpotlight() {
-  const spotlightProducts = await loadProducts();
-  if (!spotlightProducts) return;
+  if (!deck || !dotBox) return;
 
-  // Render first product
-  render(spotlightProducts[0]);
+  const products = await loadProducts();
+  if (!products.length) return;
 
-  // Auto-rotate
-  setInterval(() => {
-    index = (index + 1) % spotlightProducts.length;
-    render(spotlightProducts[index]);
-  }, 6000);
+  cards = products.map(createCard);
+  deck.append(...cards);
+
+  if (cards.length > 1) {
+    dots = products.map((p, n) => {
+      const dot = el("button", "spotDot");
+      dot.type = "button";
+      dot.ariaLabel = `Show ${p.name}`;
+      dot.onclick = () => show(n);
+      return dot;
+    });
+    dotBox.append(...dots);
+    deck.classList.add("rotates");
+  }
+
+  bindEvents();
+  widget.hidden = false;
+  show(0);
 }
 
 initSpotlight();

@@ -1,3 +1,4 @@
+/* Page layout */
 .mainContentInner {
   display: flex;
   align-items: flex-start;
@@ -5,272 +6,243 @@
   width: 100%;
 }
 
-/* WIDGET WRAPPER */
+/* Widget wrapper */
 .spotlightWidget {
-  width: 100%;
-  max-width: 450px;
-  max-height: 500px;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-.spotlightWidget::-webkit-scrollbar {
-  width: var(--space-sm);
-  height: var(--space-sm);
-    border-radius: var(--radius-sm);
-
-}
-.spotlightWidget::-webkit-scrollbar-track {
-  background: var(--surface-secondary);
-  border-radius: var(--radius-sm);
-}
-
-.spotlightWidget::-webkit-scrollbar-thumb:hover {
-  background: #555; /* slightly brighter primary */
-}
-/* MAIN CONTAINER */
-.infoContainer {
   position: sticky;
   top: 24px;
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-
   width: 100%;
-
-  padding: var(--space-md);
-
-  border-radius: 20px;
-
-  background: linear-gradient(
-    180deg,
-    rgba(20, 20, 20, 0.98),
-    rgba(12, 12, 12, 0.98)
-  );
-
-  border: 1px solid rgba(255, 255, 255, 0.06);
-
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-
-  isolation: isolate;
-}
-
-/* glow */
-.infoContainer::before {
-  content: "";
-
-  position: absolute;
-
-  width: 220px;
-  height: 220px;
-
-  top: -120px;
-  right: -100px;
-
-  background: var(--primary);
-
-  opacity: 0.15;
-
-  filter: blur(80px);
-
-  z-index: -1;
-}
-
-/* ANIMATION */
-.slide-out {
-  animation: slideOut 0.35s ease forwards;
-}
-
-.slide-in {
-  animation: slideIn 0.35s ease forwards;
-}
-
-@keyframes slideOut {
-  to {
-    opacity: 0;
-    transform: translateY(-30px);
-  }
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* PRODUCT CARD */
-.product-card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-
-  width: 100%;
-
+  max-width: 450px;
+  box-sizing: border-box;
+  background: #0d0d0d;
+  border: 1px solid #222;
+  border-radius: 24px;
   padding: 20px;
+}
+.spotlightWidget[hidden] {
+  display: none;
+}
+.spotlightWidget * {
+  box-sizing: border-box;
+}
+.spotTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 44px;
+}
+.spotPill {
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  color: #00e5ff;
+  background: #0c2330;
+  border: 1px solid #0d4258;
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.spotDots {
+  display: flex;
+  flex-wrap: wrap;
+}
+.spotDot {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.spotDot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  background: #555;
+  transition: width var(--dur-base);
+}
+.spotDot[aria-current="true"]::before {
+  width: 20px;
+  background: var(--text-primary);
+}
+.spotlightWidget :focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+.spotDeck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  touch-action: pan-y;
+}
 
-  border-radius: 18px;
-
-  background: rgba(255, 255, 255, 0.03);
-
-  border: 1px solid rgba(255, 255, 255, 0.06);
-
+/* All cards share one cell, so height never jumps */
+.spotCard {
+  --accent: var(--primary-light);
+  grid-area: 1/1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 25px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--accent) 18%, var(--card-bg)),
+    var(--card-bg) 60%
+  );
+  border: 1px solid #2c2c2c;
+  border-radius: 22px;
+  transform-origin: top;
   transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
+    transform 0.4s var(--ease-out),
+    opacity 0.4s;
+}
+.spotCard[data-pos="0"] {
+  z-index: 3;
+}
+.spotCard[data-pos="1"] {
+  z-index: 2;
+  transform: translateY(-14px) scale(0.94);
+  opacity: 0.7;
+}
+.spotCard[data-pos="2"] {
+  z-index: 1;
+  transform: translateY(-27px) scale(0.88);
+  opacity: 0.45;
+}
+.spotCard[data-pos="3"] {
+  transform: translateY(-27px) scale(0.85);
+  opacity: 0;
 }
 
-.product-card:hover {
-  transform: translateY(-2px);
-
-  border-color: rgba(255, 255, 255, 0.12);
-
-  background: rgba(255, 255, 255, 0.05);
+.spotHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
-
-.tag {
-  background: rgba(0, 153, 255, 0.12);
-  backdrop-filter: blur(6px);
-  padding: var(--space-xs);
-  font-weight: 700;
-  font-size: 0.7rem;
-  width: fit-content;
-  color: #00eaff;
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(0, 153, 255, 0.25);
-  letter-spacing: 0.3px;
-}
-
-/* TOP */
-.productLogo {
+.spotLogo {
   width: 52px;
   height: 52px;
-
-  border-radius: 16px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: black;
-
-  font-size: 1.1rem;
-  font-weight: 800;
-
-  box-shadow: 0 10px 20px rgba(0, 191, 99, 0.2);
+  padding: 6px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #0006;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 30%, transparent);
 }
-
-#productName {
-  font-size: 1.4rem;
-  font-weight: 700;
-
-  color: white;
-
+.spotName {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.spotTitle {
+  margin: 28px 0 12px;
+  font-size: var(--text-4xl);
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
-
-#productTitle {
-  font-size: 1rem;
+.spotDesc {
+  margin: 0 0 16px;
+  font-size: 18px;
   line-height: 1.5;
-
-  color: var(--text-primary);
-
-  margin-top: -6px;
-}
-
-#productDesc {
   color: var(--muted);
-
-  font-size: 0.92rem;
-  line-height: 1.7;
 }
-
-/* FEATURES */
-.features {
+.spotChips {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
 }
-
-.feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-
-  color: var(--text-secondary);
-
-  font-size: 0.88rem;
-  line-height: 1.5;
-}
-
-/* BUTTONS */
-.buttons {
-  display: flex;
-  gap: 10px;
-
-  margin-top: 6px;
-}
-
-.productCtaBtn {
-  flex: 1;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 12px 16px;
-
-  border-radius: var(--radius-md);
-
-  text-decoration: none;
-
+.spotChips li {
   font-size: var(--text-sm);
-  font-weight: 700;
-
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease,
-    background 0.2s ease;
+  color: var(--text-secondary);
+  border: 1px solid #ffffff1f;
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+.spotCta {
+  margin-top: auto;
+  display: block;
+  text-align: center;
+  line-height: 51px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
+  color: #fff;
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+}
+.spotCta:hover {
+  filter: brightness(1.12);
 }
 
-.productCtaBtn:hover {
-  transform: translateY(-1px);
+/* Progress line drives rotation */
+.spotDeck.rotates .spotCard[data-pos="0"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: spotFill 6s linear forwards;
+}
+@keyframes spotFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (hover: hover) {
+  .spotlightWidget:hover .spotCard::after {
+    animation-play-state: paused !important;
+  }
+}
+.spotlightWidget:has(:focus-visible) .spotCard::after {
+  animation-play-state: paused !important;
 }
 
+/* Front card slides away before going back */
+.spotCard.out {
+  animation: spotOut 0.45s ease;
+}
+@keyframes spotOut {
+  40% {
+    transform: translateX(-15%) rotate(-5deg);
+    opacity: 0.6;
+    z-index: 4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotCard {
+    transition: none;
+  }
+  .spotCard.out,
+  .spotDeck .spotCard::after {
+    animation: none !important;
+  }
+}
+
+/* Shared button styles used outside the widget */
 .primary {
-  background: #000000;
-  
+  background: #000;
   color: var(--text-primary);
-  box-shadow: 0 0 5px #000000;
+  box-shadow: 0 0 5px #000;
 }
 .primary:hover {
   background: #00000093;
 }
 .secondary {
   background: rgba(255, 255, 255, 0.05);
-
-  color: white;
-
+  color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* MOBILE */
+/* Stack on smaller screens */
 @media (max-width: 1200px) {
   .mainContentInner {
     flex-direction: column;
   }
-
   .spotlightWidget {
-    width: 100%;
-  }
-
-  .infoContainer {
     position: relative;
     top: unset;
   }
