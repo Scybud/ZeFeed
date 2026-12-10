@@ -75,12 +75,9 @@
     var(--card-bg);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   transition:
-    transform 0.25s ease,
     border-color 0.25s ease;
 }
 .flashCard:hover {
-  transform: translateY(-4px);
-
   border-color: rgba(0, 255, 170, 0.25);
 }
 
@@ -226,4 +223,11 @@
   padding: 18px 22px;
 
   text-align: left;
+}
+
+
+.prevBtn, .nextBtn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }

@@ -153,8 +153,8 @@
 }
 
 .summaryCard {
-  background: var(--surface-secondary);
-  border: 1px solid var(--border);
+  background: var(--card-bg);
+  border: 1px solid var(--border-primary);
   max-width: 100%;
   color: var(--color);
   text-decoration: none;
@@ -167,8 +167,7 @@
 }
 
 .summaryCard:hover {
-  border-color: var(--border);
-  background: var(--hover-bg);
+  border-color: var(--border-secondary);
 }
 
 .summaryTop {
@@ -185,7 +184,8 @@
   font-weight: 700;
 }
 .sourceUrl {
-  display: block;
+  display: flex;
+  align-items: center;
   margin-top: var(--space-sm);
   max-width: fit-content;
   color: var(--primary);
@@ -198,7 +198,13 @@
 }
 .sourceUrl:hover {
   background-color: var(--bg-primary);
-  transform: translateX(4px);
+  transform: translateX(10px);
+}
+.sourceUrl svg {
+  transition: transform 0.5s ease;
+}
+.sourceUrl:hover svg {
+    transform: translateX(4px);
 }
 .dot {
   color: var(--muted);
