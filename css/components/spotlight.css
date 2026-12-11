@@ -17,6 +17,7 @@
   border: 1px solid #222;
   border-radius: 24px;
   padding: 20px;
+  user-select: none;
 }
 .spotlightWidget[hidden] {
   display: none;
@@ -28,6 +29,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   margin-bottom: 44px;
 }
 .spotPill {
