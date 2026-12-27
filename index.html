@@ -514,6 +514,7 @@
 
     <script type="module">
       import { supabase } from "/js/supabase.js";
+      import { checkZeFeedAccess, showZeFeedBlocked } from "/js/age-gate.js";
 
       // Ported from utils/time.js
       function formatTimeAgo(dateString) {
@@ -554,6 +555,13 @@
       async function loadTicker() {
         const container = document.querySelector(".tickerRows");
         if (!container) return;
+
+        // Age check before any article titles load.
+        const accessResult = await checkZeFeedAccess();
+        if (accessResult !== "allowed") {
+          showZeFeedBlocked(accessResult);
+          return;
+        }
 
         const { data, error } = await supabase
           .from("articles")

@@ -1,3 +1,5 @@
+import { checkZeFeedAge } from "./age-gate.js";
+
 export function loadAnalytics() {
   if (window.__analyticsLoaded) return;
   window.__analyticsLoaded = true;
@@ -37,11 +39,24 @@ export function handleConcentEvents() {
 
   if (!acceptBtn || !rejectBtn) return;
 
-  acceptBtn.addEventListener("click", () => {
-    localStorage.setItem("consent-preferences", "allows tracking");
-    loadAnalytics();
-    consentBanner.remove();
-    document.body.appendChild(editConcentBtn);
+  acceptBtn.addEventListener("click", async () => {
+    acceptBtn.disabled = true;
+    try {
+      const ageResult = await checkZeFeedAge();
+      if (ageResult === "allowed") {
+        localStorage.setItem("consent-preferences", "allows tracking");
+        loadAnalytics();
+        consentBanner.remove();
+        document.body.appendChild(editConcentBtn);
+      } else if (ageResult === "blocked" || ageResult === "cancelled") {
+        localStorage.setItem("consent-preferences", "rejects tracking");
+        consentBanner.remove();
+        document.body.appendChild(editConcentBtn);
+      }
+      // Waiting, invalid or failed keeps the banner open to try again.
+    } finally {
+      acceptBtn.disabled = false;
+    }
   });
 
   rejectBtn.addEventListener("click", () => {

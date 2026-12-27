@@ -1,4 +1,8 @@
-import { supabase } from "../supabase.js";
+import { checkZeFeedAccess, checkZeFeedPromotions } from "../age-gate.js";
+
+// Spotlight products live in the Scybud project, one source of truth.
+const SCYBUD_SUPABASE_URL = "https://bujgkxwnskdewpaxmupa.supabase.co";
+const SCYBUD_PUBLISHABLE_KEY = "sb_publishable_YZV23zdfvsUwkx2GZVLCPA_Wd3ifzEb";
 
 const widget = document.querySelector(".spotlightWidget");
 const deck = widget?.querySelector(".spotDeck");
@@ -10,15 +14,34 @@ let index = 0;
 let startX = null;
 let swiped = false;
 
-// Fetch active products
+// Fetch active products from the Scybud project, priority first
 async function loadProducts() {
-  const { data, error } = await supabase
-    .from("spotlight_products")
-    .select("*")
-    .eq("active", true);
-
-  if (error) console.error("Supabase error:", error);
-  return data ?? [];
+  if (SCYBUD_PUBLISHABLE_KEY === "PASTE_SCYBUD_PUBLISHABLE_KEY") {
+    console.error(
+      "Spotlight: paste the Scybud publishable key in spotlight.js",
+    );
+    return [];
+  }
+  const columns =
+    "name,logo_url,title,description,cta_text,cta_url,features,priority,accent";
+  const url = `${SCYBUD_SUPABASE_URL}/rest/v1/first_party_products?active=eq.true&order=priority.asc.nullslast,created_at.asc&select=${columns}`;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        apikey: SCYBUD_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${SCYBUD_PUBLISHABLE_KEY}`,
+      },
+    });
+    if (!res.ok) {
+      console.error("Spotlight fetch failed:", res.status);
+      return [];
+    }
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Spotlight fetch failed:", error);
+    return [];
+  }
 }
 
 // Create an element with a class and text
@@ -32,12 +55,13 @@ function el(tag, className, text = "") {
 // Build one product card
 function createCard(p) {
   const card = el("article", "spotCard");
-  if (p.accent && CSS.supports("color", p.accent)) card.style.setProperty("--accent", p.accent);
+  if (p.accent && CSS.supports("color", p.accent))
+    card.style.setProperty("--accent", p.accent);
 
   const head = el("div", "spotHead");
   if (p.logo_url) {
     const logo = el("img", "spotLogo");
-    logo.src = p.logo_url;
+    if (/^https:\/\//.test(p.logo_url)) logo.src = p.logo_url;
     logo.alt = "";
     logo.draggable = false;
     head.append(logo);
@@ -46,15 +70,24 @@ function createCard(p) {
 
   const chips = el("ul", "spotChips");
   const features = Array.isArray(p.features) ? p.features : [];
-  chips.append(...features.map((f) => el("li", "", f)));
+  const labels = features
+    .map((f) => (typeof f === "string" ? f : (f?.label ?? f?.name ?? "")))
+    .filter(Boolean);
+  chips.append(...labels.map((f) => el("li", "", f)));
 
   const cta = el("a", "spotCta", p.cta_text ?? "Learn more");
-  cta.href = p.cta_url ?? "#";
+  cta.href = /^https:\/\//.test(p.cta_url ?? "") ? p.cta_url : "#";
   cta.target = "_blank";
   cta.rel = "noopener";
   cta.draggable = false;
 
-  card.append(head, el("h3", "spotTitle", p.title ?? ""), el("p", "spotDesc", p.description ?? ""), chips, cta);
+  card.append(
+    head,
+    el("h3", "spotTitle", p.title ?? ""),
+    el("p", "spotDesc", p.description ?? ""),
+    chips,
+    cta,
+  );
   return card;
 }
 
@@ -93,14 +126,20 @@ function bindEvents() {
   });
 
   // Stop a swipe from opening the link
-  deck.addEventListener("click", (e) => {
-    if (swiped) e.preventDefault();
-    swiped = false;
-  }, true);
+  deck.addEventListener(
+    "click",
+    (e) => {
+      if (swiped) e.preventDefault();
+      swiped = false;
+    },
+    true,
+  );
 }
 
 async function initSpotlight() {
   if (!deck || !dotBox) return;
+  if ((await checkZeFeedAccess()) !== "allowed") return;
+  if (!(await checkZeFeedPromotions())) return;
 
   const products = await loadProducts();
   if (!products.length) return;
