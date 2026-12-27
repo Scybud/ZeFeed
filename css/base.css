@@ -84,7 +84,7 @@ body {
     position: fixed;
     top: var(--space-sm);
     left: var(--space-sm);
-    z-index: 2;
+    z-index: 4;
 
     width: 38px;
     height: 38px;
@@ -112,7 +112,7 @@ body {
   }
 
   .sidebar {
-    z-index: 1;
+    z-index: 3;
     left: -100%;
     width: 80%;
     max-width: 300px;
